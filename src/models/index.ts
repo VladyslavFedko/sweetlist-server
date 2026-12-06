@@ -6,6 +6,8 @@ import { Ingredient } from './ingredient';
 import { RecipeStep } from './recipeStep';
 import { Tag } from './tag';
 import { RecipeShare } from './recipeShare';
+import { RecipeRating } from './recipeRating';
+import { RecipeCopy } from './recipeCopy';
 import { ShoppingItem, ShoppingList, ShoppingListRecipe } from './shoppingList';
 
 /** Join table for Recipe <-> Tag (many-to-many). */
@@ -38,6 +40,17 @@ RecipeShare.belongsTo(Recipe, { foreignKey: 'recipeId', onDelete: 'CASCADE', as:
 User.hasMany(RecipeShare, { foreignKey: 'sharedWithUserId', as: 'receivedShares', onDelete: 'CASCADE' });
 RecipeShare.belongsTo(User, { foreignKey: 'sharedWithUserId', onDelete: 'CASCADE', as: 'sharedWith' });
 
+// Community: ratings of published recipes
+Recipe.hasMany(RecipeRating, { foreignKey: 'recipeId', as: 'ratings', onDelete: 'CASCADE' });
+RecipeRating.belongsTo(Recipe, { foreignKey: 'recipeId', onDelete: 'CASCADE', as: 'recipe' });
+User.hasMany(RecipeRating, { foreignKey: 'userId', as: 'ratings', onDelete: 'CASCADE' });
+RecipeRating.belongsTo(User, { foreignKey: 'userId', onDelete: 'CASCADE', as: 'user' });
+
+// Community: "Додати до моїх рецептів" (source recipe -> the user's own copy)
+User.hasMany(RecipeCopy, { foreignKey: 'userId', as: 'recipeCopies', onDelete: 'CASCADE' });
+RecipeCopy.belongsTo(Recipe, { foreignKey: 'sourceRecipeId', onDelete: 'CASCADE', as: 'source' });
+RecipeCopy.belongsTo(Recipe, { foreignKey: 'copyRecipeId', onDelete: 'CASCADE', as: 'copy' });
+
 // Shopping list
 User.hasOne(ShoppingList, { foreignKey: 'userId', as: 'shoppingList', onDelete: 'CASCADE' });
 ShoppingList.belongsTo(User, { foreignKey: 'userId', onDelete: 'CASCADE', as: 'user' });
@@ -56,6 +69,8 @@ export {
   RecipeStep,
   Tag,
   RecipeShare,
+  RecipeRating,
+  RecipeCopy,
   ShoppingList,
   ShoppingListRecipe,
   ShoppingItem,

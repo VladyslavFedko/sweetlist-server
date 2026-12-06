@@ -3,6 +3,7 @@ import { getSharedRecipe } from '../controllers/recipe.controller';
 import { validate } from '../middleware/validate';
 import { tokenParams } from '../validators/recipe';
 import authRoutes from './auth.routes';
+import communityRoutes from './community.routes';
 import recipeRoutes from './recipe.routes';
 import shoppingRoutes from './shopping.routes';
 import tagRoutes from './tag.routes';
@@ -13,6 +14,7 @@ const router = Router();
 router.use('/auth', authRoutes);
 router.use('/users', userRoutes);
 router.use('/recipes', recipeRoutes);
+router.use('/community', communityRoutes);
 router.use('/tags', tagRoutes);
 router.use('/shopping-list', shoppingRoutes);
 
