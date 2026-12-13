@@ -10,6 +10,7 @@ import {
   updateRecipe,
   uploadPhoto,
 } from '../controllers/recipe.controller';
+import { bulkDeleteHandler } from '../controllers/recipeBulk.controller';
 import {
   createIngredient,
   deleteIngredient,
@@ -29,6 +30,7 @@ import { createShare, leaveShare, listShares, revokeShare } from '../controllers
 import { requireAuth } from '../middleware/auth';
 import { imageUpload } from '../middleware/upload';
 import { validate } from '../middleware/validate';
+import { bulkDeleteBody } from '../validators/bulk';
 import { idParams } from '../validators/common';
 import {
   createRecipeBody,
@@ -54,6 +56,8 @@ router.use(requireAuth);
 // Recipes
 router.get('/', validate({ query: recipeListQuery }), listRecipesHandler);
 router.post('/', validate({ body: createRecipeBody }), createRecipe);
+// Multi-select delete from "My recipes" (declared before the ":id" routes)
+router.post('/bulk-delete', validate({ body: bulkDeleteBody }), bulkDeleteHandler);
 router.get('/:id', validate({ params: idParams }), getRecipe);
 router.patch('/:id', validate({ params: idParams, body: updateRecipeBody }), updateRecipe);
 router.delete('/:id', validate({ params: idParams }), deleteRecipe);
