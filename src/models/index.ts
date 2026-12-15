@@ -21,8 +21,9 @@ export const RecipeTag = sequelize.define(
 );
 
 // Author -> recipes
-User.hasMany(Recipe, { foreignKey: 'authorId', as: 'recipes', onDelete: 'CASCADE' });
-Recipe.belongsTo(User, { foreignKey: 'authorId', onDelete: 'CASCADE', as: 'author' });
+// Recipes outlive their author: deleting a user sets authorId to NULL instead of deleting the recipes.
+User.hasMany(Recipe, { foreignKey: 'authorId', as: 'recipes', onDelete: 'SET NULL' });
+Recipe.belongsTo(User, { foreignKey: 'authorId', onDelete: 'SET NULL', as: 'author' });
 
 // Recipe content
 Recipe.hasMany(Ingredient, { foreignKey: 'recipeId', as: 'ingredients', onDelete: 'CASCADE' });

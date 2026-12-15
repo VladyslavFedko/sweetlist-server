@@ -1,10 +1,8 @@
 import { Router } from 'express';
+import { deleteAccount } from '../controllers/account.controller';
 import {
-  activatePremium,
-  cancelPremium,
   changePassword,
   deleteAvatar,
-  deleteMe,
   getMe,
   updateMe,
   uploadAvatar,
@@ -19,13 +17,12 @@ const avatarUpload = imageUpload('avatars', 5);
 
 router.use(requireAuth);
 
+// Premium is no longer toggled here: it is bought and cancelled through /api/payments (Stripe).
 router.get('/me', getMe);
 router.patch('/me', validate({ body: updateProfileBody }), updateMe);
-router.delete('/me', validate({ body: deleteAccountBody }), deleteMe);
+router.delete('/me', validate({ body: deleteAccountBody }), deleteAccount);
 router.put('/me/password', validate({ body: changePasswordBody }), changePassword);
 router.post('/me/avatar', avatarUpload.single('avatar'), uploadAvatar);
 router.delete('/me/avatar', deleteAvatar);
-router.post('/me/premium', activatePremium);
-router.delete('/me/premium', cancelPremium);
 
 export default router;

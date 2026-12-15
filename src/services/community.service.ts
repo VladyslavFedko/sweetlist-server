@@ -105,7 +105,11 @@ export async function listCommunity(user: User, query: CommunityQuery) {
   const { q, tag, minRating, sort, page, limit } = query;
 
   // Other pastry chefs' published recipes only: you cannot rate or "add" your own.
-  const conditions: WhereOptions<Attributes<Recipe>>[] = [{ isPublished: true }, { authorId: { [Op.ne]: user.id } }];
+  // (`<> id` alone would drop recipes whose author deleted their account, i.e. authorId IS NULL)
+  const conditions: WhereOptions<Attributes<Recipe>>[] = [
+    { isPublished: true },
+    { [Op.or]: [{ authorId: null }, { authorId: { [Op.ne]: user.id } }] },
+  ];
   if (q) conditions.push({ title: { [Op.iLike]: `%${escapeLike(q)}%` } });
   if (minRating) conditions.push(sqlWhere(literal(AVG_SQL), Op.gte, minRating));
   if (tag) {

@@ -25,7 +25,13 @@ export class User extends Model<InferAttributes<User>, InferCreationAttributes<U
   declare theme: CreationOptional<Theme>;
   declare cloudSyncEnabled: CreationOptional<boolean>;
   declare lastSyncedAt: CreationOptional<Date | null>;
+  /** End of the paid period; Premium is active while this is in the future. Kept in sync from Stripe webhooks. */
   declare premiumUntil: CreationOptional<Date | null>;
+  /** Stripe ids are internal: hidden by the default scope, read with `User.unscoped()` in the payment code only. */
+  declare stripeCustomerId: CreationOptional<string | null>;
+  declare stripeSubscriptionId: CreationOptional<string | null>;
+  /** The subscription will not renew: Premium stays active until `premiumUntil`. */
+  declare premiumCancelAtPeriodEnd: CreationOptional<boolean>;
   declare createdAt: CreationOptional<Date>;
   declare updatedAt: CreationOptional<Date>;
 
@@ -53,13 +59,16 @@ User.init(
     cloudSyncEnabled: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true },
     lastSyncedAt: { type: DataTypes.DATE, allowNull: true },
     premiumUntil: { type: DataTypes.DATE, allowNull: true },
+    stripeCustomerId: { type: DataTypes.STRING(64), allowNull: true, unique: true },
+    stripeSubscriptionId: { type: DataTypes.STRING(64), allowNull: true },
+    premiumCancelAtPeriodEnd: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
     createdAt: DataTypes.DATE,
     updatedAt: DataTypes.DATE,
   },
   {
     sequelize,
     tableName: 'users',
-    // The password hash never leaves the DB layer unless explicitly requested via User.unscoped().
-    defaultScope: { attributes: { exclude: ['passwordHash'] } },
+    // Neither the password hash nor the Stripe ids ever leave the DB layer unless requested via User.unscoped().
+    defaultScope: { attributes: { exclude: ['passwordHash', 'stripeCustomerId', 'stripeSubscriptionId'] } },
   },
 );

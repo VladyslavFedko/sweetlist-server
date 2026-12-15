@@ -1,12 +1,10 @@
 import bcrypt from 'bcryptjs';
 import type { Request, Response } from 'express';
 import { Op } from 'sequelize';
-import { Recipe, User } from '../models';
+import { User } from '../models';
 import { AppError } from '../utils/AppError';
 import { currentUser, removeUploadedFile } from '../utils/helpers';
 import { userView } from './serializers';
-
-const PREMIUM_DAYS = 30;
 
 export async function getMe(req: Request, res: Response) {
   res.json({ data: userView(currentUser(req)) });
@@ -37,17 +35,6 @@ export async function changePassword(req: Request, res: Response) {
   res.status(204).end();
 }
 
-export async function deleteMe(req: Request, res: Response) {
-  const user = currentUser(req);
-  const withHash = await User.unscoped().findByPk(user.id);
-  if (!withHash || !(await bcrypt.compare(req.body.password, withHash.passwordHash))) {
-    throw AppError.badRequest('Password is incorrect');
-  }
-  await removeUploadedFile(user.avatarUrl);
-  await user.destroy(); // recipes, shares and the shopping list are removed by ON DELETE CASCADE
-  res.status(204).end();
-}
-
 export async function uploadAvatar(req: Request, res: Response) {
   if (!req.file) throw AppError.badRequest('Attach an image in the "avatar" field');
   const user = currentUser(req);
@@ -65,24 +52,8 @@ export async function deleteAvatar(req: Request, res: Response) {
   res.json({ data: userView(user) });
 }
 
-/**
- * Premium activation is mocked for the coursework: there is no payment provider.
- * Swap this for a webhook from Stripe/LiqPay/etc. in a real deployment.
- */
-export async function activatePremium(req: Request, res: Response) {
-  const user = currentUser(req);
-  const from = user.isPremium && user.premiumUntil ? user.premiumUntil : new Date();
-  await user.update({ premiumUntil: new Date(from.getTime() + PREMIUM_DAYS * 24 * 60 * 60 * 1000) });
-  res.json({ data: userView(user) });
-}
-
-export async function cancelPremium(req: Request, res: Response) {
-  const user = currentUser(req);
-  await user.update({ premiumUntil: null });
-  // Catalog publications of a former Premium user are hidden again, not deleted.
-  await Recipe.update({ isPublished: false, publishedAt: null }, { where: { authorId: user.id, isPublished: true } });
-  res.json({ data: userView(user) });
-}
+// Account deletion lives in account.controller.ts; Premium is bought and cancelled through the
+// Stripe endpoints in payment.controller.ts (the old mock activate/cancel handlers were removed).
 
 /** Lookup used by the share dialog to confirm a recipient exists ("email або @username"). */
 export async function findUserByIdentifier(identifier: string): Promise<User | null> {
