@@ -256,6 +256,7 @@ export async function copyToMine(user: User, recipeId: string): Promise<{ recipe
           photoUrl,
           prepTimeMinutes: source.prepTimeMinutes,
           restTimeMinutes: source.restTimeMinutes,
+          temperatureCelsius: source.temperatureCelsius,
           servings: source.servings,
           servingsUnit: source.servingsUnit,
           storageMode: 'cloud',

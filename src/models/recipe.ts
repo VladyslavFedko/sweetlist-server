@@ -31,6 +31,8 @@ export class Recipe extends Model<InferAttributes<Recipe>, InferCreationAttribut
   declare prepTimeMinutes: number;
   /** Passive time, e.g. "+ 8 hours in the fridge". */
   declare restTimeMinutes: CreationOptional<number>;
+  /** Cooking (oven) temperature in °C; null when not specified. */
+  declare temperatureCelsius: CreationOptional<number | null>;
   declare servings: number;
   declare servingsUnit: CreationOptional<ServingsUnit>;
   declare storageMode: CreationOptional<StorageMode>;
@@ -57,6 +59,7 @@ Recipe.init(
     photoUrl: { type: DataTypes.STRING(500), allowNull: true },
     prepTimeMinutes: { type: DataTypes.INTEGER, allowNull: false, validate: { min: 0 } },
     restTimeMinutes: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 0, validate: { min: 0 } },
+    temperatureCelsius: { type: DataTypes.INTEGER, allowNull: true, validate: { min: 0, max: 500 } },
     servings: { type: DataTypes.INTEGER, allowNull: false, validate: { min: 1 } },
     servingsUnit: { type: DataTypes.ENUM(...SERVINGS_UNITS), allowNull: false, defaultValue: 'portions' },
     storageMode: { type: DataTypes.ENUM(...STORAGE_MODES), allowNull: false, defaultValue: 'cloud' },

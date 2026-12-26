@@ -20,6 +20,8 @@ const recipeFields = z.object({
   description: z.string().trim().max(1000).default(''),
   prepTimeMinutes: z.number().int().min(0).max(60 * 24 * 7),
   restTimeMinutes: z.number().int().min(0).max(60 * 24 * 30).default(0),
+  /** Cooking (oven) temperature in °C. Optional: null or absent = not specified, e.g. for no-bake recipes. */
+  temperatureCelsius: z.number().int().min(0).max(500).nullable().optional(),
   servings: z.number().int().min(1).max(1000),
   servingsUnit: z.enum(SERVINGS_UNITS).default('portions'),
   storageMode: z.enum(STORAGE_MODES).default('cloud'),
