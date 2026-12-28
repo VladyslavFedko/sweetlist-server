@@ -28,6 +28,7 @@ import {
 } from '../controllers/step.controller';
 import { createShare, leaveShare, listShares, revokeShare } from '../controllers/share.controller';
 import { requireAuth } from '../middleware/auth';
+import { blockPublishingCopies } from '../middleware/blockCopyPublishing';
 import { imageUpload } from '../middleware/upload';
 import { validate } from '../middleware/validate';
 import { bulkDeleteBody } from '../validators/bulk';
@@ -59,7 +60,8 @@ router.post('/', validate({ body: createRecipeBody }), createRecipe);
 // Multi-select delete from "My recipes" (declared before the ":id" routes)
 router.post('/bulk-delete', validate({ body: bulkDeleteBody }), bulkDeleteHandler);
 router.get('/:id', validate({ params: idParams }), getRecipe);
-router.patch('/:id', validate({ params: idParams, body: updateRecipeBody }), updateRecipe);
+// Recipes added from the community can be edited but never published (see blockCopyPublishing).
+router.patch('/:id', validate({ params: idParams, body: updateRecipeBody }), blockPublishingCopies, updateRecipe);
 router.delete('/:id', validate({ params: idParams }), deleteRecipe);
 router.post('/:id/photo', validate({ params: idParams }), photoUpload.single('photo'), uploadPhoto);
 router.delete('/:id/photo', validate({ params: idParams }), deletePhoto);

@@ -13,6 +13,12 @@ import {
   recipeView,
   updateRecipe as updateRecipeService,
 } from '../services/recipe.service';
+import { isCommunityCopy } from '../services/recipeOrigin.service';
+
+/** The recipe view plus `copiedFromCommunity`: lets the editor disable "publish" for recipes the user did not create. */
+async function detailView(recipe: Recipe, access: Parameters<typeof recipeView>[1]) {
+  return { ...recipeView(recipe, access), copiedFromCommunity: access === 'owner' && (await isCommunityCopy(recipe.id)) };
+}
 
 export async function listRecipesHandler(req: Request, res: Response) {
   const query = parsedQuery<RecipeListQuery>(res);
@@ -26,14 +32,14 @@ export async function listRecipesHandler(req: Request, res: Response) {
 
 export async function getRecipe(req: Request, res: Response) {
   const { recipe, access } = await getReadableRecipe(req.params.id as string, currentUser(req));
-  res.json({ data: recipeView(recipe, access) });
+  res.json({ data: await detailView(recipe, access) });
 }
 
 export async function createRecipe(req: Request, res: Response) {
   const user = currentUser(req);
   const id = await createRecipeService(user, req.body);
   const { recipe, access } = await getReadableRecipe(id, user);
-  res.status(201).json({ data: recipeView(recipe, access) });
+  res.status(201).json({ data: await detailView(recipe, access) });
 }
 
 export async function updateRecipe(req: Request, res: Response) {
@@ -41,7 +47,7 @@ export async function updateRecipe(req: Request, res: Response) {
   const recipe = await getOwnedRecipe(req.params.id as string, user);
   await updateRecipeService(user, recipe, req.body);
   const fresh = await getReadableRecipe(recipe.id, user);
-  res.json({ data: recipeView(fresh.recipe, fresh.access) });
+  res.json({ data: await detailView(fresh.recipe, fresh.access) });
 }
 
 export async function deleteRecipe(req: Request, res: Response) {

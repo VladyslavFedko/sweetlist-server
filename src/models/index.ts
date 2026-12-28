@@ -49,7 +49,7 @@ RecipeRating.belongsTo(User, { foreignKey: 'userId', onDelete: 'CASCADE', as: 'u
 
 // Community: "Додати до моїх рецептів" (source recipe -> the user's own copy)
 User.hasMany(RecipeCopy, { foreignKey: 'userId', as: 'recipeCopies', onDelete: 'CASCADE' });
-RecipeCopy.belongsTo(Recipe, { foreignKey: 'sourceRecipeId', onDelete: 'CASCADE', as: 'source' });
+RecipeCopy.belongsTo(Recipe, { foreignKey: 'sourceRecipeId', onDelete: 'SET NULL', as: 'source' });
 RecipeCopy.belongsTo(Recipe, { foreignKey: 'copyRecipeId', onDelete: 'CASCADE', as: 'copy' });
 
 // Shopping list
